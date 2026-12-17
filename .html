@@ -1,0 +1,487 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GoBus - Bus Ticket Booking</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    background: #f4f5ff;
+    color: #202344;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px 8%;
+    background: white;
+    box-shadow: 0 4px 20px #0000000d;
+}
+
+.logo {
+    font-size: 28px;
+    font-weight: bold;
+    color: #6555e8;
+}
+
+nav a {
+    text-decoration: none;
+    margin-left: 25px;
+    color: #333;
+    font-weight: 600;
+}
+
+.hero {
+    min-height: 420px;
+    padding: 75px 8%;
+    color: white;
+    background: linear-gradient(120deg,#5146d9,#9279f5);
+    position: relative;
+    overflow: hidden;
+}
+
+.hero h1 {
+    font-size: 48px;
+    animation: slide 1s ease;
+}
+
+.hero p {
+    margin-top: 15px;
+    font-size: 18px;
+    animation: slide 1.4s ease;
+}
+
+.bus {
+    position: absolute;
+    right: 9%;
+    bottom: 35px;
+    font-size: 110px;
+    animation: float 3s infinite ease-in-out;
+}
+
+@keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-18px); }
+}
+
+@keyframes slide {
+    from { opacity: 0; transform: translateX(-50px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+.booking {
+    background: white;
+    margin: -65px auto 40px;
+    width: 84%;
+    padding: 30px;
+    border-radius: 18px;
+    position: relative;
+    box-shadow: 0 10px 35px #29235c20;
+}
+
+.booking h2 {
+    margin-bottom: 20px;
+}
+
+.fields {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 15px;
+}
+
+.fields input {
+    padding: 16px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    width: 100%;
+}
+
+button {
+    border: none;
+    cursor: pointer;
+    background: #6555e8;
+    color: white;
+    border-radius: 10px;
+    padding: 15px 25px;
+    font-weight: bold;
+    transition: .3s;
+}
+
+button:hover {
+    background: #4032b8;
+    transform: translateY(-3px);
+    box-shadow: 0 7px 18px #6555e855;
+}
+
+.search {
+    margin-top: 20px;
+    width: 100%;
+}
+
+section {
+    padding: 35px 8%;
+}
+
+.section-title {
+    font-size: 30px;
+    margin-bottom: 25px;
+}
+
+.buses {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 22px;
+}
+
+.bus-card {
+    background: white;
+    border-radius: 16px;
+    padding: 25px;
+    box-shadow: 0 5px 25px #0000000b;
+    transition: .3s;
+    animation: appear .8s ease;
+}
+
+.bus-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 30px #6555e830;
+}
+
+@keyframes appear {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.bus-card h3 {
+    margin-bottom: 12px;
+    color: #5146d9;
+}
+
+.bus-card p {
+    margin: 10px 0;
+    color: #666;
+}
+
+.price {
+    font-size: 25px;
+    font-weight: bold;
+    color: #25234b;
+    margin: 15px 0;
+}
+
+.seat-area {
+    background: white;
+    border-radius: 16px;
+    padding: 25px;
+    margin-top: 25px;
+    text-align: center;
+}
+
+.seats {
+    display: grid;
+    grid-template-columns: repeat(4, 48px);
+    justify-content: center;
+    gap: 12px;
+    margin: 25px auto;
+}
+
+.seat {
+    background: #e5e4f8;
+    color: #5146d9;
+    padding: 13px 5px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.seat.selected {
+    background: #6555e8;
+    color: white;
+}
+
+.seat.booked {
+    background: #bbb;
+    color: white;
+    cursor: not-allowed;
+}
+
+.legend {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+footer {
+    background: #242044;
+    color: white;
+    padding: 30px;
+    text-align: center;
+    margin-top: 50px;
+}
+
+#confirmation {
+    display: none;
+    background: #e9fff2;
+    color: #176b40;
+    padding: 20px;
+    margin-top: 20px;
+    border-radius: 12px;
+    line-height: 1.8;
+}
+
+@media(max-width:800px) {
+    .fields,.buses {
+        grid-template-columns: 1fr;
+    }
+    .hero h1 { font-size: 34px; }
+    .bus { opacity: .25; }
+    .booking { width: 92%; }
+    nav a { margin-left: 8px; font-size: 13px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">🚌 GoBus</div>
+    <nav>
+        <a href="#">Home</a>
+        <a href="#buses">Buses</a>
+        <a href="#seats">Book Tickets</a>
+    </nav>
+</header>
+
+<div class="hero">
+    <h1>Your Journey Begins Here!</h1>
+    <p>Book your bus tickets easily. Travel comfortably and safely.</p>
+    <div class="bus">🚌</div>
+</div>
+
+<div class="booking">
+    <h2>Find Your Bus Journey ✨</h2>
+
+    <div class="fields">
+        <input id="from" placeholder="From City">
+        <input id="to" placeholder="To City">
+        <input id="date" type="date">
+        <input id="passengers" type="number" min="1" max="10" value="1">
+    </div>
+
+    <button class="search" onclick="searchBuses()">
+        Search Buses →
+    </button>
+</div>
+
+<section id="buses">
+    <h2 class="section-title">Available Buses 🚌</h2>
+    <div class="buses" id="busList">
+
+        <div class="bus-card">
+            <h3>🌟 Express Travels</h3>
+            <p>AC Sleeper | Luxury</p>
+            <p>Departure: 09:00 PM</p>
+            <p>Arrival: 05:00 AM</p>
+            <div class="price">₹899</div>
+            <button onclick="chooseBus('Express Travels',899)">Select Bus</button>
+        </div>
+
+        <div class="bus-card">
+            <h3>💎 Royal Roadways</h3>
+            <p>AC Seater | Premium</p>
+            <p>Departure: 10:30 PM</p>
+            <p>Arrival: 06:30 AM</p>
+            <div class="price">₹699</div>
+            <button onclick="chooseBus('Royal Roadways',699)">Select Bus</button>
+        </div>
+
+        <div class="bus-card">
+            <h3>🚀 Speed Travels</h3>
+            <p>Non AC Sleeper</p>
+            <p>Departure: 08:00 PM</p>
+            <p>Arrival: 04:00 AM</p>
+            <div class="price">₹599</div>
+            <button onclick="chooseBus('Speed Travels',599)">Select Bus</button>
+        </div>
+
+    </div>
+</section>
+
+<section id="seats">
+    <h2 class="section-title">Choose Your Seats 💺</h2>
+
+    <div class="seat-area">
+        <h3 id="selectedBus">Select a bus first</h3>
+        <p>Driver 🚘</p>
+
+        <div class="seats" id="seatContainer"></div>
+
+        <div class="legend">
+            <span>🟪 Available</span>
+            <span>🟦 Selected</span>
+            <span>⬜ Booked</span>
+        </div>
+
+        <h3 id="total">Total: ₹0</h3>
+
+        <button onclick="bookTicket()">Confirm Booking</button>
+
+        <div id="confirmation"></div>
+    </div>
+</section>
+
+<footer>
+    <h2>🚌 GoBus</h2>
+    <p>Travel More. Worry Less.</p>
+    <p>© 2026 GoBus Booking Website</p>
+</footer>
+
+<script>
+let currentBus = "";
+let ticketPrice = 0;
+let selectedSeats = [];
+
+const bookedSeats = [3, 7, 12, 16];
+
+function searchBuses() {
+    const from = document.getElementById("from").value.trim();
+    const to = document.getElementById("to").value.trim();
+    const date = document.getElementById("date").value;
+
+    if (!from || !to || !date) {
+        alert("Please enter departure city, destination and journey date!");
+        return;
+    }
+
+    if (from.toLowerCase() === to.toLowerCase()) {
+        alert("Departure and destination must be different!");
+        return;
+    }
+
+    if (date < new Date().toLocaleDateString('en-CA')) {
+        alert("Please select a future date!");
+        return;
+    }
+
+    document.getElementById("buses").scrollIntoView({
+        behavior: "smooth"
+    });
+
+    alert("Showing sample buses for " + from + " to " + to);
+}
+
+function chooseBus(name, price) {
+    currentBus = name;
+    ticketPrice = price;
+    selectedSeats = [];
+
+    document.getElementById("selectedBus").innerText =
+        "Selected: " + name;
+
+    document.getElementById("confirmation").style.display = "none";
+
+    const container = document.getElementById("seatContainer");
+    container.innerHTML = "";
+
+    for (let i = 1; i <= 20; i++) {
+        const seat = document.createElement("div");
+        seat.className = "seat";
+        seat.innerText = i;
+
+        if (bookedSeats.includes(i)) {
+            seat.classList.add("booked");
+        }
+
+        seat.onclick = function() {
+            if (bookedSeats.includes(i)) return;
+
+            if (selectedSeats.includes(i)) {
+                selectedSeats = selectedSeats.filter(s => s !== i);
+                seat.classList.remove("selected");
+            } else {
+                if (selectedSeats.length >= 10) {
+                    alert("Maximum 10 seats per booking!");
+                    return;
+                }
+                selectedSeats.push(i);
+                seat.classList.add("selected");
+            }
+
+            updateTotal();
+        };
+
+        container.appendChild(seat);
+    }
+
+    updateTotal();
+
+    document.getElementById("seats").scrollIntoView({
+        behavior: "smooth"
+    });
+}
+
+function updateTotal() {
+    const total = selectedSeats.length * ticketPrice;
+    document.getElementById("total").innerText =
+        "Total: ₹" + total;
+}
+
+function bookTicket() {
+    if (!currentBus) {
+        alert("Please select a bus first!");
+        return;
+    }
+
+    if (selectedSeats.length === 0) {
+        alert("Please select at least one seat!");
+        return;
+    }
+
+    const from = document.getElementById("from").value || "Your City";
+    const to = document.getElementById("to").value || "Destination";
+    const date = document.getElementById("date").value || "Not selected";
+
+    const total = selectedSeats.length * ticketPrice;
+
+    document.getElementById("confirmation").style.display = "block";
+
+    document.getElementById("confirmation").innerHTML =
+        "<h2>🎉 Booking Successful!</h2>" +
+        "<p>Bus: " + currentBus + "</p>" +
+        "<p>Route: " + from + " → " + to + "</p>" +
+        "<p>Date: " + date + "</p>" +
+        "<p>Seats: " + selectedSeats.join(", ") + "</p>" +
+        "<p>Total Amount: ₹" + total + "</p>" +
+        "<p>Booking ID: GB" + Date.now().toString().slice(-8) + "</p>" +
+        "<strong>Thank you for choosing GoBus!</strong>";
+
+    selectedSeats.forEach(s => {
+        bookedSeats.push(s);
+    });
+
+    document.querySelectorAll(".seat").forEach(seat => {
+        if (selectedSeats.includes(Number(seat.innerText))) {
+            seat.classList.remove("selected");
+            seat.classList.add("booked");
+            seat.onclick = null;
+        }
+    });
+
+    selectedSeats = [];
+    updateTotal();
+}
+</script>
+
+</body>
+</html>
